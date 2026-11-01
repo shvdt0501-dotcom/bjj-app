@@ -224,6 +224,14 @@ Storage.prototype.removeItem = function(k){
   return r;
 };
 
+// ── 日付ヘルパー（端末の現地時間で扱う） ──
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayYMD(){ return ymd(new Date()); }
+function parseYMD(str){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str||''));
+  return m ? new Date(+m[1], +m[2]-1, +m[3]) : new Date(str);
+}
+
 // ── 多言語対応（i18n） ──
 const I18N = {
   ja: {
@@ -866,7 +874,7 @@ let flowcharts = []; // 柔術フローチャート
 let selectedFlowchartId = null;
 
 function newForm() {
-  return { id:Date.now(), date:new Date().toISOString().split('T')[0], type:'スパーリング', duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
+  return { id:Date.now(), date:todayYMD(), type:'スパーリング', duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
 }
 
 function load() {
@@ -1199,7 +1207,7 @@ function autoGrow(el){ el.style.height='auto'; el.style.height=(el.scrollHeight)
 function renderCalendarHtml(year, month) {
   const monthNames=t('cal_months');
   const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = ymd(today);
 
   // 練習した日をSetで管理（date文字列）
   // 日付 → その日の練習種別リスト
@@ -2162,7 +2170,7 @@ function filterByStatsPeriod(list){
   const r = getStatsRange();
   if(!r) return list;
   return list.filter(s=>{
-    const d = new Date(s.date);
+    const d = parseYMD(s.date);
     return d >= r.start && d <= r.end;
   });
 }
@@ -2270,7 +2278,7 @@ function renderStatsTime(done){
     for(let i=span-1;i>=0;i--){
       const d=new Date(now); d.setDate(now.getDate()-(i+shift)*7);
       const {start,end}=weekRange(d);
-      const mins=done.filter(s=>{ const sd=new Date(s.date); return sd>=start && sd<=end; }).reduce((a,b)=>a+(b.duration||0),0);
+      const mins=done.filter(s=>{ const sd=parseYMD(s.date); return sd>=start && sd<=end; }).reduce((a,b)=>a+(b.duration||0),0);
       buckets.push(Math.round(mins/60*10)/10);
       labels.push(`${start.getMonth()+1}/${start.getDate()}`);
       if(i===span-1) rangeLabel = `${start.getMonth()+1}/${start.getDate()}`;
@@ -2282,7 +2290,7 @@ function renderStatsTime(done){
     for(let i=span-1;i>=0;i--){
       const d=new Date(now.getFullYear(), now.getMonth()-i-shift, 1);
       const y=d.getFullYear(), m=d.getMonth();
-      const mins=done.filter(s=>{ const sd=new Date(s.date); return sd.getFullYear()===y && sd.getMonth()===m; }).reduce((a,b)=>a+(b.duration||0),0);
+      const mins=done.filter(s=>{ const sd=parseYMD(s.date); return sd.getFullYear()===y && sd.getMonth()===m; }).reduce((a,b)=>a+(b.duration||0),0);
       buckets.push(Math.round(mins/60*10)/10);
       labels.push(t('cal_months')[m]);
       if(i===span-1) rangeLabel = `${t('cal_months')[m]} ${y}`;
@@ -2388,7 +2396,7 @@ function renderStatsCondition(done){
   const sorted=[...done].filter(s=>s.rating).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
   if(!sorted.length) return `<div class="card" style="text-align:center;padding:24px;color:#aaa;font-size:14px">${t('stats_no_data')}</div>`;
   const values=sorted.map(s=>s.rating);
-  const labels=sorted.map(s=>{ const d=new Date(s.date); return `${d.getMonth()+1}/${d.getDate()}`; });
+  const labels=sorted.map(s=>{ const d=parseYMD(s.date); return `${d.getMonth()+1}/${d.getDate()}`; });
   const avg=(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1);
   let html=`<div class="card" style="margin-bottom:10px;text-align:center"><span style="font-size:12px;color:#aaa">${t('stats_avg_condition')}</span><div style="font-size:28px;font-weight:700;color:#b07d3a">${avg}</div></div>`;
   html+=`<div class="card">${lineChartSvg(values,labels)}</div>`;
@@ -2765,7 +2773,7 @@ function analyzeImport(){
 }
 
 function confirmImport(){
-  const today=new Date().toISOString().split('T')[0];
+  const today=todayYMD();
   let count=0;
   importParsed.forEach(rec=>{
     const s=newForm();
@@ -3369,7 +3377,7 @@ function exportData(){
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const stamp = new Date().toISOString().split('T')[0];
+  const stamp = todayYMD();
   a.href = url;
   a.download = `bjj-log-backup-${stamp}.json`;
   document.body.appendChild(a);
@@ -3523,7 +3531,7 @@ function shareWeekLabel(){
     : `${MONTHS_EN_SHORT[monday.getMonth()]} ${monday.getDate()} – ${MONTHS_EN_SHORT[sunday.getMonth()]} ${sunday.getDate()}`;
   const { monday:m2, sunday:s2 } = getWeekRange(shareWeekOffset);
   const cnt = sessions.filter(s=>{
-    const d = new Date(s.date);
+    const d = parseYMD(s.date);
     return d>=m2 && d<=s2 && s.status==='done';
   }).length;
   return `${range}　·　${cnt}`;
@@ -3583,7 +3591,7 @@ function downloadShareImage(){
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `bjj-${shareMode}-${new Date().toISOString().split('T')[0]}.png`;
+    a.download = `bjj-${shareMode}-${todayYMD()}.png`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
     alert(t('share_saved'));
@@ -3745,7 +3753,7 @@ function drawSessionCard(x, W, H, belt){
   if(sf('date')){
     x.fillStyle = '#a8a29a';
     x.font = `500 ${isStory?30:26}px -apple-system, "Helvetica Neue", sans-serif`;
-    const d = new Date(s.date);
+    const d = parseYMD(s.date);
     const dateStr = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
     drawTracked(x, dateStr, padL, y, isStory?7:6);
     y += isStory ? 108 : 84;
@@ -3976,7 +3984,7 @@ function drawWeekCard(x, W, H, belt){
   const { monday, sunday } = getWeekRange(shareWeekOffset);
 
   const weekSessions = sessions.filter(s=>{
-    const d = new Date(s.date);
+    const d = parseYMD(s.date);
     return d>=monday && d<=sunday && s.status==='done';
   }).sort((a,b)=>a.date.localeCompare(b.date));
 
@@ -4103,7 +4111,7 @@ function drawStatsCard(x, W, H, belt){
   const now = new Date();
   const yr = now.getFullYear(), mo = now.getMonth();
   const monthSessions = sessions.filter(s=>{
-    const d = new Date(s.date);
+    const d = parseYMD(s.date);
     return d.getFullYear()===yr && d.getMonth()===mo && s.status==='done';
   });
   const totalMin = monthSessions.reduce((a,b)=>a+(b.duration||0),0);
