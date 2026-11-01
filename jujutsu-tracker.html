@@ -329,7 +329,7 @@ const I18N = {
     import_analyze:'解析する', import_confirm:'取り込む', import_found:'件の記録が見つかりました',
     import_no_date:'日付が見つかりません', import_set_date:'日付を選択', import_preview:'プレビュー',
     import_empty:'テキストを貼り付けてください', import_done:'件の記録を取り込みました', import_back:'戻る',
-    goal_save:'保存', back:'戻る', weekly_goal:'週間目標', monthly_goal:'月間目標', weekly_review:'週間振り返り', monthly_review:'月間振り返り',
+    type_order_label:'記録画面での並び順（▲▼で並び替え）', goal_save:'保存', back:'戻る', weekly_goal:'週間目標', monthly_goal:'月間目標', weekly_review:'週間振り返り', monthly_review:'月間振り返り',
     goal_not_set:'目標が未設定です', weekly_goal_ph:'今週の目標を入力…', monthly_goal_ph:'今月の目標を入力…',
     weekly_memos:'今週の練習メモ', weekly_no_memos:'この週の練習記録はまだありません', no_memo:'メモなし',
     weekly_summary:'今週の総括', weekly_summary_ph:'今週を振り返って。良かった点・課題・来週に向けて…',
@@ -440,7 +440,7 @@ const I18N = {
     import_analyze:'Analyze', import_confirm:'Import', import_found:'records found',
     import_no_date:'No date found', import_set_date:'Select date', import_preview:'Preview',
     import_empty:'Please paste some text', import_done:'records imported', import_back:'Back',
-    goal_save:'Save', back:'Back', weekly_goal:'Weekly goal', monthly_goal:'Monthly goal', weekly_review:'Weekly review', monthly_review:'Monthly review',
+    type_order_label:'Order on the log screen (▲▼ to reorder)', goal_save:'Save', back:'Back', weekly_goal:'Weekly goal', monthly_goal:'Monthly goal', weekly_review:'Weekly review', monthly_review:'Monthly review',
     goal_not_set:'No goal set yet', weekly_goal_ph:'Enter this week\'s goal…', monthly_goal_ph:'Enter this month\'s goal…',
     weekly_memos:'This week\'s notes', weekly_no_memos:'No sessions recorded this week yet', no_memo:'No notes',
     weekly_summary:'Weekly summary', weekly_summary_ph:'Reflect on your week. Wins, challenges, next week…',
@@ -551,7 +551,7 @@ const I18N = {
     import_analyze:'Analisar', import_confirm:'Importar', import_found:'registros encontrados',
     import_no_date:'Data não encontrada', import_set_date:'Selecionar data', import_preview:'Prévia',
     import_empty:'Cole algum texto', import_done:'registros importados', import_back:'Voltar',
-    goal_save:'Salvar', back:'Voltar', weekly_goal:'Meta semanal', monthly_goal:'Meta mensal', weekly_review:'Revisão semanal', monthly_review:'Revisão mensal',
+    type_order_label:'Ordem na tela de registro (▲▼ para reordenar)', goal_save:'Salvar', back:'Voltar', weekly_goal:'Meta semanal', monthly_goal:'Meta mensal', weekly_review:'Revisão semanal', monthly_review:'Revisão mensal',
     goal_not_set:'Nenhuma meta definida', weekly_goal_ph:'Digite a meta desta semana…', monthly_goal_ph:'Digite a meta deste mês…',
     weekly_memos:'Notas da semana', weekly_no_memos:'Nenhum treino registrado nesta semana', no_memo:'Sem notas',
     weekly_summary:'Resumo da semana', weekly_summary_ph:'Reflita sobre a semana. Acertos, desafios, próxima semana…',
@@ -662,7 +662,7 @@ const I18N = {
     import_analyze:'분석하기', import_confirm:'가져오기', import_found:'개의 기록을 찾았습니다',
     import_no_date:'날짜를 찾지 못했습니다', import_set_date:'날짜 선택', import_preview:'미리보기',
     import_empty:'텍스트를 붙여넣어 주세요', import_done:'개의 기록을 가져왔습니다', import_back:'뒤로',
-    goal_save:'저장', back:'뒤로', weekly_goal:'주간 목표', monthly_goal:'월간 목표', weekly_review:'주간 돌아보기', monthly_review:'월간 돌아보기',
+    type_order_label:'기록 화면 순서 (▲▼로 순서 변경)', goal_save:'저장', back:'뒤로', weekly_goal:'주간 목표', monthly_goal:'월간 목표', weekly_review:'주간 돌아보기', monthly_review:'월간 돌아보기',
     goal_not_set:'목표가 설정되지 않았습니다', weekly_goal_ph:'이번 주 목표를 입력…', monthly_goal_ph:'이번 달 목표를 입력…',
     weekly_memos:'이번 주 연습 메모', weekly_no_memos:'이번 주에 기록된 연습이 없습니다', no_memo:'메모 없음',
     weekly_summary:'이번 주 총평', weekly_summary_ph:'이번 주를 돌아보며. 좋았던 점·과제·다음 주…',
@@ -810,14 +810,29 @@ let hiddenTypes = (()=>{
 })();
 function saveHiddenTypes(){ try { localStorage.setItem('bjj_hidden_types', JSON.stringify(hiddenTypes)); } catch{} }
 
+// 種別の並び順（ユーザーが並び替えたもの）
+let typeOrder = (()=>{
+  try { return JSON.parse(localStorage.getItem('bjj_type_order') || '[]'); } catch { return []; }
+})();
+function saveTypeOrder(){ try { localStorage.setItem('bjj_type_order', JSON.stringify(typeOrder)); } catch{} }
 function SESSION_TYPES_(){
   const defaults = t('session_types').filter(ty=>!hiddenTypes.includes(ty));
-  return [...defaults, ...customTypes];
+  const list = [...new Set([...defaults, ...customTypes])];
+  const pos = (ty)=>{ const i = typeOrder.indexOf(ty); return i===-1 ? 1000 + list.indexOf(ty) : i; };
+  return list.sort((a,b)=>pos(a)-pos(b));
+}
+function moveType(name, dir){
+  const list = SESSION_TYPES_();
+  const i = list.indexOf(name), j = i + dir;
+  if(i<0 || j<0 || j>=list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  typeOrder = list; saveTypeOrder();
+  openSettings(); render();
 }
 // 記録で使われている種別も含めた全種別（表示用・統計用）
 function ALL_TYPES_(){
   const used = [...new Set(sessions.map(s=>s.type).filter(Boolean))];
-  const all = [...t('session_types'), ...customTypes, ...used];
+  const all = [...SESSION_TYPES_(), ...t('session_types'), ...customTypes, ...used];
   return [...new Set(all)];
 }
 function countTypeUsage(name){ return sessions.filter(s=>s.type===name).length; }
@@ -874,7 +889,7 @@ let flowcharts = []; // 柔術フローチャート
 let selectedFlowchartId = null;
 
 function newForm() {
-  return { id:Date.now(), date:todayYMD(), type:'スパーリング', duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
+  return { id:Date.now(), date:todayYMD(), type:(SESSION_TYPES_()[0]||''), duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
 }
 
 function load() {
@@ -3258,26 +3273,24 @@ function renderTypeSettings(){
 
   let html = `<div style="font-size:12px;color:#aaa;margin:8px 0 10px;line-height:1.5">${t('types_hint')}</div>`;
 
-  const typeRow = (ty, isCustom)=>{
+  const visible = SESSION_TYPES_();
+  const typeRow = (ty, i)=>{
+    const isCustom = customTypes.includes(ty);
     const n = countTypeUsage(ty);
     const usage = n>0 ? `<span style="font-size:11px;color:#aaa;margin-left:6px">${t('type_used_count').replace('{n}', n)}</span>` : '';
     const fn = isCustom ? `removeCustomType('${esc(ty)}')` : `hideDefaultType('${esc(ty)}')`;
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid ${isCustom?'#b07d3a33':'#eee'};background:${isCustom?'#b07d3a0a':'#fafafa'};border-radius:6px;margin-bottom:5px">
-      <span style="font-size:13px">${esc(ty)}${usage}</span>
+    const arrow = (d, on)=> `<button onclick="moveType('${esc(ty)}',${d})" ${on?'':'disabled'} style="width:30px;height:30px;border:1px solid #e8e8e8;background:#fff;border-radius:6px;font-size:13px;color:${on?'#b07d3a':'#ddd'};cursor:${on?'pointer':'default'};padding:0">${d<0?'▲':'▼'}</button>`;
+    return `<div style="display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid ${isCustom?'#b07d3a33':'#eee'};background:${isCustom?'#b07d3a0a':'#fafafa'};border-radius:6px;margin-bottom:5px">
+      ${arrow(-1, i>0)}${arrow(1, i<visible.length-1)}
+      <span style="font-size:13px;flex:1;min-width:0;margin-left:4px">${esc(ty)}${usage}</span>
       <button class="btn-danger" style="padding:3px 9px;font-size:11px" onclick="${fn}">${t('delete')}</button>
     </div>`;
   };
 
-  // 標準の種別（削除可）
-  if(visibleDefaults.length){
-    html += `<div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px">${t('type_default')}</div>`;
-    html += `<div style="margin-bottom:14px">${visibleDefaults.map(ty=>typeRow(ty,false)).join('')}</div>`;
-  }
-
-  // 追加した種別
-  if(customTypes.length){
-    html += `<div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px">${t('type_custom')}</div>`;
-    html += `<div style="margin-bottom:14px">${customTypes.map(ty=>typeRow(ty,true)).join('')}</div>`;
+  // 表示中の種別（記録画面での並び順）
+  if(visible.length){
+    html += `<div style="font-size:11px;color:#aaa;letter-spacing:0.05em;margin-bottom:6px">${t('type_order_label')}</div>`;
+    html += `<div style="margin-bottom:14px">${visible.map((ty,i)=>typeRow(ty,i)).join('')}</div>`;
   }
 
   // 非表示にした標準種別（復元可）
@@ -3368,6 +3381,7 @@ function exportData(){
     flowcharts: flowcharts,
     customTypes: customTypes,
     hiddenTypes: hiddenTypes,
+    typeOrder: typeOrder,
     typeMarks: typeMarks,
     fieldSettings: fieldSettings,
     carryOverGoal: carryOverGoal,
@@ -3401,6 +3415,7 @@ function importData(input){
       flowcharts = Array.isArray(data.flowcharts) ? data.flowcharts : [];
       if(Array.isArray(data.customTypes)) { customTypes = data.customTypes; saveCustomTypes(); }
       if(Array.isArray(data.hiddenTypes)) { hiddenTypes = data.hiddenTypes; saveHiddenTypes(); }
+      if(Array.isArray(data.typeOrder)) { typeOrder = data.typeOrder; saveTypeOrder(); }
       if(data.typeMarks && typeof data.typeMarks==='object') { typeMarks = data.typeMarks; saveTypeMarks(); }
       if(data.fieldSettings && typeof data.fieldSettings==='object') { fieldSettings = { ...FIELD_DEFAULTS, ...data.fieldSettings }; saveFieldSettings(); }
       if(typeof data.carryOverGoal==='boolean') { carryOverGoal = data.carryOverGoal; localStorage.setItem('bjj_carry_goal', String(carryOverGoal)); }
