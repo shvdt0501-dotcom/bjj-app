@@ -127,6 +127,14 @@
     .fc-node.me { border-left: 4px solid #b07d3a; background: #b07d3a0a; }
     .fc-node.opp { border-left: 4px solid #6ea8c8; background: #6ea8c80a; }
     .fc-node.start { border-left: 4px solid #6ea88a; background: #6ea88a0a; }
+    .fc-row { border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; border: 1px solid #e8e8e8; background: #fff; cursor: pointer; }
+    .fc-row:active { background: #faf6ef; }
+    .fc-row.me { border-left: 4px solid #b07d3a; }
+    .fc-row.opp { border-left: 4px solid #6ea8c8; }
+    .fc-row-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .fc-row-step { font-size: 10px; color: #aaa; min-width: 14px; }
+    .fc-row-move { font-size: 14px; color: #1a1a1a; line-height: 1.45; word-break: break-word; }
+    .fc-row-notes { font-size: 12px; color: #888; margin-top: 3px; line-height: 1.4; word-break: break-word; }
     .fc-children { margin-left: 18px; padding-left: 10px; border-left: 2px dashed #e0e0e0; margin-top: 6px; }
     .fc-actor-badge { font-size: 10px; padding: 1px 7px; border-radius: 4px; font-weight: 600; }
     .fc-actor-me { background: #b07d3a; color: #fff; }
@@ -292,7 +300,7 @@ const I18N = {
     fc_title_placeholder:'例: デラヒーバセットアップからスイープ',
     start_position:'🟢 開始ポジション', start_pos_placeholder:'例: 片襟片袖グリップで相四つ',
     move_flow:'動きの流れ', move_flow_edit:'動きの流れ（編集）',
-    branch_hint:'🟤 自分の動き ／ 🔵 相手の動き で枝分かれ', start:'開始',
+    branch_hint:'🟤 自分の動き ／ 🔵 相手の動き で枝分かれ。タップで編集・次の動きを追加', fc_prev_move:'前の動き', fc_add_next:'次の動きを追加', fc_close:'閉じる', start:'開始',
     legend_pos:'ポジション', legend_me:'自分', legend_opp:'相手',
     empty_fc_detail:'「✏️ 編集」から\nフローチャートを作成しましょう',
     pinch_hint:'2本指でピンチ拡大縮小 · 1本指でドラッグ移動',
@@ -405,7 +413,7 @@ const I18N = {
     fc_title_placeholder:'e.g. De la Riva setup to sweep',
     start_position:'🟢 Starting position', start_pos_placeholder:'e.g. Collar-sleeve grip',
     move_flow:'Move flow', move_flow_edit:'Move flow (edit)',
-    branch_hint:'🟤 Your move ／ 🔵 Opponent\'s move', start:'Start',
+    branch_hint:'🟤 Your move ／ 🔵 Opponent\'s move. Tap to edit or add the next move', fc_prev_move:'Previous move', fc_add_next:'Add next move', fc_close:'Close', start:'Start',
     legend_pos:'Position', legend_me:'You', legend_opp:'Opponent',
     empty_fc_detail:'Tap "✏️ Edit" to\ncreate a flowchart',
     pinch_hint:'Pinch with 2 fingers to zoom · Drag with 1 finger to move',
@@ -516,7 +524,7 @@ const I18N = {
     fc_title_placeholder:'ex: De la Riva até a raspagem',
     start_position:'🟢 Posição inicial', start_pos_placeholder:'ex: Pegada gola-manga',
     move_flow:'Fluxo de movimentos', move_flow_edit:'Fluxo de movimentos (editar)',
-    branch_hint:'🟤 Seu movimento ／ 🔵 Movimento do oponente', start:'Início',
+    branch_hint:'🟤 Seu movimento ／ 🔵 Movimento do oponente. Toque para editar ou adicionar', fc_prev_move:'Movimento anterior', fc_add_next:'Adicionar próximo movimento', fc_close:'Fechar', start:'Início',
     legend_pos:'Posição', legend_me:'Você', legend_opp:'Oponente',
     empty_fc_detail:'Toque em "✏️ Editar" para\ncriar um fluxograma',
     pinch_hint:'Pince com 2 dedos para zoom · Arraste com 1 dedo para mover',
@@ -627,7 +635,7 @@ const I18N = {
     fc_title_placeholder:'예: 델라히바 셋업에서 스윕까지',
     start_position:'🟢 시작 포지션', start_pos_placeholder:'예: 깃·소매 그립',
     move_flow:'움직임의 흐름', move_flow_edit:'움직임의 흐름 (편집)',
-    branch_hint:'🟤 내 움직임 ／ 🔵 상대 움직임으로 분기', start:'시작',
+    branch_hint:'🟤 내 움직임 ／ 🔵 상대 움직임으로 분기. 탭해서 편집·다음 동작 추가', fc_prev_move:'이전 동작', fc_add_next:'다음 동작 추가', fc_close:'닫기', start:'시작',
     legend_pos:'포지션', legend_me:'나', legend_opp:'상대',
     empty_fc_detail:'"✏️ 편집"에서\n플로우차트를 만들어보세요',
     pinch_hint:'두 손가락으로 확대·축소 · 한 손가락으로 드래그 이동',
@@ -2085,26 +2093,57 @@ function applyZoom(){
   if(inner) inner.style.transform=`translate(${fcZoom.tx}px,${fcZoom.ty}px) scale(${fcZoom.scale})`;
 }
 
-function renderNodes(nodes){
+// 編集モード：幅をとらないアウトライン表示（タップで編集）
+const FC_MAX_INDENT = 5;
+function renderNodes(nodes, depth=0){
   if(!nodes || !nodes.length) return '';
   let html='';
   nodes.forEach(n=>{
-    const actorClass=n.actor==='me'?'me':'opp';
-    const actorBadge=n.actor==='me'?`<span class="fc-actor-badge fc-actor-me">${t('me')}</span>`:`<span class="fc-actor-badge fc-actor-opp">${t('opp')}</span>`;
-    html+=`<div class="fc-node ${actorClass}">
-      <div style="margin-bottom:6px">${actorBadge}</div>
-      <input type="text" value="${esc(n.move)}" placeholder="${t('move_placeholder')}" oninput="updateNode(${n.id},'move',this.value)" style="font-size:14px;margin-bottom:4px" />
-      <input type="text" value="${esc(n.notes)}" placeholder="${t('notes_optional')}" oninput="updateNode(${n.id},'notes',this.value)" style="font-size:13px;color:#666" />
-      <div class="flex-row" style="margin-top:8px;gap:6px">
-        <button class="btn-secondary btn-sm accent" onclick="addNode(${n.id},'me')">${t('add_me')}</button>
-        <button class="btn-secondary btn-sm blue" onclick="addNode(${n.id},'opp')">${t('add_opp')}</button>
-        <button class="btn-danger" style="padding:5px 10px;font-size:11px" onclick="deleteNode(${n.id})">${t('delete')}</button>
-      </div>
-      ${n.children && n.children.length?`<div class="fc-children">${renderNodes(n.children)}</div>`:''}
+    const me=n.actor==='me';
+    const badge=me?`<span class="fc-actor-badge fc-actor-me">${t('me')}</span>`:`<span class="fc-actor-badge fc-actor-opp">${t('opp')}</span>`;
+    const indent=Math.min(depth,FC_MAX_INDENT)*14;
+    html+=`<div class="fc-row ${me?'me':'opp'}" style="margin-left:${indent}px" onclick="openNodeEditor(${n.id})">
+      <div class="fc-row-head">${depth>0?`<span class="fc-row-step">${depth+1}</span>`:'<span class="fc-row-step">1</span>'}${badge}</div>
+      <div class="fc-row-move">${n.move?esc(n.move):`<span style="color:#bbb">${t('move_placeholder')}</span>`}</div>
+      ${n.notes?`<div class="fc-row-notes">${esc(n.notes)}</div>`:''}
     </div>`;
+    if(n.children && n.children.length) html+=renderNodes(n.children, depth+1);
   });
   return html;
 }
+function findParentNode(nodes, id, parent=null){
+  for(const n of nodes){
+    if(n.id===id) return parent;
+    const r=findParentNode(n.children||[], id, n);
+    if(r!==undefined) return r;
+  }
+  return undefined;
+}
+function openNodeEditor(nodeId){
+  const fc=getFlowchart(); if(!fc) return;
+  const n=findNode(fc.nodes,nodeId); if(!n) return;
+  const parent=findParentNode(fc.nodes,nodeId);
+  const prev=parent ? parent.move : fc.startPosition;
+  const me=n.actor==='me';
+  const badge=me?`<span class="fc-actor-badge fc-actor-me">${t('me')}</span>`:`<span class="fc-actor-badge fc-actor-opp">${t('opp')}</span>`;
+  document.getElementById('modal-box').innerHTML=`
+    ${prev?`<div style="font-size:11px;color:#aaa;margin-bottom:4px">${t('fc_prev_move')}</div><div style="font-size:13px;color:#666;margin-bottom:12px;padding:8px 10px;background:#f7f7f7;border-radius:6px">${esc(prev)}</div>`:''}
+    <div style="margin-bottom:8px">${badge}</div>
+    <textarea id="ne-move" rows="2" placeholder="${t('move_placeholder')}" oninput="updateNode(${n.id},'move',this.value)" style="width:100%;box-sizing:border-box;font-size:15px;margin-bottom:8px;resize:none">${esc(n.move)}</textarea>
+    <textarea id="ne-notes" rows="2" placeholder="${t('notes_optional')}" oninput="updateNode(${n.id},'notes',this.value)" style="width:100%;box-sizing:border-box;font-size:13px;color:#666;margin-bottom:12px;resize:none">${esc(n.notes)}</textarea>
+    <div style="font-size:11px;color:#aaa;margin-bottom:6px">${t('fc_add_next')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn-secondary accent" style="flex:1" onclick="addNode(${n.id},'me',true)">${t('add_me')}</button>
+      <button class="btn-secondary blue" style="flex:1" onclick="addNode(${n.id},'opp',true)">${t('add_opp')}</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-danger" style="padding:10px 14px" onclick="deleteNode(${n.id})">${t('delete')}</button>
+      <button class="btn-primary" style="flex:1" onclick="closeNodeEditor()">${t('fc_close')}</button>
+    </div>`;
+  document.getElementById('modal-bg').classList.remove('hidden');
+  if(!n.move) setTimeout(()=>{ const el=document.getElementById('ne-move'); if(el) el.focus(); },50);
+}
+function closeNodeEditor(){ closeModal(); renderFlowchartDetail(); }
 
 function updateFlowchartField(field, value){
   const fc=getFlowchart(); if(!fc) return;
@@ -2123,6 +2162,7 @@ function addNode(parentId, actor){
   else { const parent=findNode(fc.nodes, parentId); if(parent) parent.children.push(node); }
   saveFlowcharts();
   renderFlowchartDetail();
+  openNodeEditor(node.id);
 }
 function deleteNode(nodeId){
   const fc=getFlowchart(); if(!fc) return;
@@ -2131,6 +2171,7 @@ function deleteNode(nodeId){
   if(rootIdx>=0){ fc.nodes.splice(rootIdx,1); }
   else { const arr=findParentArray(fc.nodes, nodeId); if(arr){ const i=arr.findIndex(n=>n.id===nodeId); if(i>=0) arr.splice(i,1); } }
   saveFlowcharts();
+  closeModal();
   renderFlowchartDetail();
 }
 function deleteFlowchart(id){
