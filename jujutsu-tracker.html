@@ -127,6 +127,11 @@
     .fc-node.me { border-left: 4px solid #b07d3a; background: #b07d3a0a; }
     .fc-node.opp { border-left: 4px solid #6ea8c8; background: #6ea8c80a; }
     .fc-node.start { border-left: 4px solid #6ea88a; background: #6ea88a0a; }
+    .quick-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px; background: #b07d3a; color: #fff; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 8px #b07d3a33; }
+    .quick-btn:active { transform: scale(0.98); }
+    .quick-btn.done { background: #fff; color: #b07d3a; border: 1.5px solid #b07d3a; box-shadow: none; }
+    .quick-type { padding: 10px 14px; border: 1px solid #e0e0e0; background: #fff; border-radius: 20px; font-size: 14px; cursor: pointer; color: #1a1a1a; }
+    .quick-type:active { background: #b07d3a; color: #fff; border-color: #b07d3a; }
     .fc-row { border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; border: 1px solid #e8e8e8; background: #fff; cursor: pointer; }
     .fc-row:active { background: #faf6ef; }
     .fc-row.me { border-left: 4px solid #b07d3a; }
@@ -338,7 +343,7 @@ const I18N = {
     import_analyze:'解析する', import_confirm:'取り込む', import_found:'件の記録が見つかりました',
     import_no_date:'日付が見つかりません', import_set_date:'日付を選択', import_preview:'プレビュー',
     import_empty:'テキストを貼り付けてください', import_done:'件の記録を取り込みました', import_back:'戻る',
-    type_order_label:'記録画面での並び順（▲▼で並び替え）', goal_save:'保存', back:'戻る', weekly_goal:'週間目標', monthly_goal:'月間目標', weekly_review:'週間振り返り', monthly_review:'月間振り返り',
+    type_order_label:'記録画面での並び順（▲▼で並び替え）', partners_title:'相手・道場リスト', partners_hint:'よく練習する相手や道場を登録しておくと、記録画面でプルダウンから選べます。手入力もそのまま使えます。', partner_pick:'▼ リストから選ぶ', partner_free:'または手入力', partner_save_list:'この名前をリストに保存', partner_exists:'すでに登録されています', quick_btn:'今日、練習した！', quick_done_today:'今日の練習を記録済み（もう1つ追加）', quick_btn_sub:'タップで記録。詳しい内容はあとからでOK', quick_title:'とりあえず記録', quick_hint:'種別を押すと、すぐに記録されます', quick_later_title:'あとで詳しく書く', quick_fill:'詳しく書く', quick_more:'ほか {n} 件は記録一覧から', goal_save:'保存', back:'戻る', weekly_goal:'週間目標', monthly_goal:'月間目標', weekly_review:'週間振り返り', monthly_review:'月間振り返り',
     goal_not_set:'目標が未設定です', weekly_goal_ph:'今週の目標を入力…', monthly_goal_ph:'今月の目標を入力…',
     weekly_memos:'今週の練習メモ', weekly_no_memos:'この週の練習記録はまだありません', no_memo:'メモなし',
     weekly_summary:'今週の総括', weekly_summary_ph:'今週を振り返って。良かった点・課題・来週に向けて…',
@@ -449,7 +454,7 @@ const I18N = {
     import_analyze:'Analyze', import_confirm:'Import', import_found:'records found',
     import_no_date:'No date found', import_set_date:'Select date', import_preview:'Preview',
     import_empty:'Please paste some text', import_done:'records imported', import_back:'Back',
-    type_order_label:'Order on the log screen (▲▼ to reorder)', goal_save:'Save', back:'Back', weekly_goal:'Weekly goal', monthly_goal:'Monthly goal', weekly_review:'Weekly review', monthly_review:'Monthly review',
+    type_order_label:'Order on the log screen (▲▼ to reorder)', partners_title:'Partners & gyms', partners_hint:'Save the partners and gyms you train with often to pick them from a dropdown when logging. You can still type freely.', partner_pick:'▼ Choose from list', partner_free:'or type it', partner_save_list:'Save this name to the list', partner_exists:'Already in the list', quick_btn:'I trained today!', quick_done_today:'Logged today (add another)', quick_btn_sub:'One tap to log. Add details later', quick_title:'Quick log', quick_hint:'Tap a type to log it right away', quick_later_title:'Add details later', quick_fill:'Add details', quick_more:'{n} more in the log list', goal_save:'Save', back:'Back', weekly_goal:'Weekly goal', monthly_goal:'Monthly goal', weekly_review:'Weekly review', monthly_review:'Monthly review',
     goal_not_set:'No goal set yet', weekly_goal_ph:'Enter this week\'s goal…', monthly_goal_ph:'Enter this month\'s goal…',
     weekly_memos:'This week\'s notes', weekly_no_memos:'No sessions recorded this week yet', no_memo:'No notes',
     weekly_summary:'Weekly summary', weekly_summary_ph:'Reflect on your week. Wins, challenges, next week…',
@@ -560,7 +565,7 @@ const I18N = {
     import_analyze:'Analisar', import_confirm:'Importar', import_found:'registros encontrados',
     import_no_date:'Data não encontrada', import_set_date:'Selecionar data', import_preview:'Prévia',
     import_empty:'Cole algum texto', import_done:'registros importados', import_back:'Voltar',
-    type_order_label:'Ordem na tela de registro (▲▼ para reordenar)', goal_save:'Salvar', back:'Voltar', weekly_goal:'Meta semanal', monthly_goal:'Meta mensal', weekly_review:'Revisão semanal', monthly_review:'Revisão mensal',
+    type_order_label:'Ordem na tela de registro (▲▼ para reordenar)', partners_title:'Parceiros e academias', partners_hint:'Salve parceiros e academias frequentes para escolher numa lista ao registrar. Ainda pode digitar livremente.', partner_pick:'▼ Escolher da lista', partner_free:'ou digite', partner_save_list:'Salvar este nome na lista', partner_exists:'Já está na lista', quick_btn:'Treinei hoje!', quick_done_today:'Hoje já registrado (adicionar outro)', quick_btn_sub:'Um toque para registrar. Detalhes depois', quick_title:'Registro rápido', quick_hint:'Toque num tipo para registrar na hora', quick_later_title:'Completar depois', quick_fill:'Completar', quick_more:'Mais {n} na lista de registros', goal_save:'Salvar', back:'Voltar', weekly_goal:'Meta semanal', monthly_goal:'Meta mensal', weekly_review:'Revisão semanal', monthly_review:'Revisão mensal',
     goal_not_set:'Nenhuma meta definida', weekly_goal_ph:'Digite a meta desta semana…', monthly_goal_ph:'Digite a meta deste mês…',
     weekly_memos:'Notas da semana', weekly_no_memos:'Nenhum treino registrado nesta semana', no_memo:'Sem notas',
     weekly_summary:'Resumo da semana', weekly_summary_ph:'Reflita sobre a semana. Acertos, desafios, próxima semana…',
@@ -671,7 +676,7 @@ const I18N = {
     import_analyze:'분석하기', import_confirm:'가져오기', import_found:'개의 기록을 찾았습니다',
     import_no_date:'날짜를 찾지 못했습니다', import_set_date:'날짜 선택', import_preview:'미리보기',
     import_empty:'텍스트를 붙여넣어 주세요', import_done:'개의 기록을 가져왔습니다', import_back:'뒤로',
-    type_order_label:'기록 화면 순서 (▲▼로 순서 변경)', goal_save:'저장', back:'뒤로', weekly_goal:'주간 목표', monthly_goal:'월간 목표', weekly_review:'주간 돌아보기', monthly_review:'월간 돌아보기',
+    type_order_label:'기록 화면 순서 (▲▼로 순서 변경)', partners_title:'상대 · 체육관 목록', partners_hint:'자주 함께하는 상대나 체육관을 등록하면 기록 화면에서 드롭다운으로 고를 수 있습니다. 직접 입력도 그대로 가능합니다.', partner_pick:'▼ 목록에서 선택', partner_free:'또는 직접 입력', partner_save_list:'이 이름을 목록에 저장', partner_exists:'이미 등록되어 있습니다', quick_btn:'오늘 연습했어요!', quick_done_today:'오늘 기록 완료 (하나 더 추가)', quick_btn_sub:'탭 한 번으로 기록. 자세한 내용은 나중에', quick_title:'빠른 기록', quick_hint:'종류를 누르면 바로 기록됩니다', quick_later_title:'나중에 자세히 쓰기', quick_fill:'자세히 쓰기', quick_more:'나머지 {n}건은 기록 목록에서', goal_save:'저장', back:'뒤로', weekly_goal:'주간 목표', monthly_goal:'월간 목표', weekly_review:'주간 돌아보기', monthly_review:'월간 돌아보기',
     goal_not_set:'목표가 설정되지 않았습니다', weekly_goal_ph:'이번 주 목표를 입력…', monthly_goal_ph:'이번 달 목표를 입력…',
     weekly_memos:'이번 주 연습 메모', weekly_no_memos:'이번 주에 기록된 연습이 없습니다', no_memo:'메모 없음',
     weekly_summary:'이번 주 총평', weekly_summary_ph:'이번 주를 돌아보며. 좋았던 점·과제·다음 주…',
@@ -824,6 +829,74 @@ let typeOrder = (()=>{
   try { return JSON.parse(localStorage.getItem('bjj_type_order') || '[]'); } catch { return []; }
 })();
 function saveTypeOrder(){ try { localStorage.setItem('bjj_type_order', JSON.stringify(typeOrder)); } catch{} }
+// 相手・道場の登録リスト
+let partnerList = (()=>{
+  try { return JSON.parse(localStorage.getItem('bjj_partners') || '[]'); } catch { return []; }
+})();
+function savePartnerList(){ try { localStorage.setItem('bjj_partners', JSON.stringify(partnerList)); } catch{} }
+function addPartner(name){
+  name=(name||'').trim(); if(!name || partnerList.includes(name)) return false;
+  partnerList.push(name); savePartnerList(); return true;
+}
+function addPartnerFromSettings(){
+  const el=document.getElementById('new-partner-input'); if(!el) return;
+  if(!el.value.trim()) return;
+  if(!addPartner(el.value)) alert(t('partner_exists'));
+  openSettings();
+}
+function removePartner(name){ partnerList=partnerList.filter(x=>x!==name); savePartnerList(); openSettings(); }
+function movePartner(name, dir){
+  const i=partnerList.indexOf(name), j=i+dir; if(i<0||j<0||j>=partnerList.length) return;
+  [partnerList[i],partnerList[j]]=[partnerList[j],partnerList[i]]; savePartnerList(); openSettings();
+}
+function renderPartnerSettings(){
+  let html=`<div style="font-size:12px;color:#aaa;margin:8px 0 10px;line-height:1.5">${t('partners_hint')}</div>`;
+  partnerList.forEach((name,i)=>{
+    const arrow=(d,on)=>`<button onclick="movePartner('${esc(name)}',${d})" ${on?'':'disabled'} style="width:30px;height:30px;border:1px solid #e8e8e8;background:#fff;border-radius:6px;font-size:13px;color:${on?'#b07d3a':'#ddd'};padding:0">${d<0?'▲':'▼'}</button>`;
+    html+=`<div style="display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #eee;background:#fafafa;border-radius:6px;margin-bottom:5px">
+      ${arrow(-1,i>0)}${arrow(1,i<partnerList.length-1)}
+      <span style="font-size:13px;flex:1;min-width:0;margin-left:4px">${esc(name)}</span>
+      <button class="btn-danger" style="padding:3px 9px;font-size:11px" onclick="removePartner('${esc(name)}')">${t('delete')}</button>
+    </div>`;
+  });
+  html+=`<div style="display:flex;gap:6px;margin-top:8px">
+    <input type="text" id="new-partner-input" placeholder="${t('partner_placeholder')}" style="flex:1;font-size:14px" onkeydown="if(event.key==='Enter'){event.preventDefault();addPartnerFromSettings();}" />
+    <button class="btn-primary" style="padding:10px 16px;font-size:13px" onclick="addPartnerFromSettings()">${t('add')}</button>
+  </div>`;
+  return html;
+}
+// 記録画面：プルダウン＋手入力
+function partnerFieldHtml(){
+  const v=form.partner||'';
+  const opts=partnerList.map(n=>`<option value="${esc(n)}"${n===v?' selected':''}>${esc(n)}</option>`).join('');
+  const sel = partnerList.length ? `<select id="f-partner-select" onchange="pickPartner(this.value)" style="margin-bottom:6px">
+      <option value="">${t('partner_pick')}</option>${opts}</select>` : '';
+  const canSave = v.trim() && !partnerList.includes(v.trim());
+  return `${sel}<input type="text" id="f-partner" value="${esc(v)}" placeholder="${partnerList.length?t('partner_free'):t('partner_placeholder')}" oninput="setPartnerInput(this.value)" />
+    <div id="partner-save-wrap">${canSave?`<button class="btn-secondary btn-sm" style="margin-top:6px" onclick="savePartnerFromForm()">＋ ${t('partner_save_list')}</button>`:''}</div>`;
+}
+function setPartnerInput(v){ form.partner=v; refreshPartnerSave(); }
+function pickPartner(v){
+  if(!v) return;
+  form.partner=v;
+  const el=document.getElementById('f-partner'); if(el) el.value=v;
+  refreshPartnerSave();
+}
+function refreshPartnerSave(){
+  const w=document.getElementById('partner-save-wrap'); if(!w) return;
+  const v=(form.partner||'').trim();
+  w.innerHTML = (v && !partnerList.includes(v)) ? `<button class="btn-secondary btn-sm" style="margin-top:6px" onclick="savePartnerFromForm()">＋ ${t('partner_save_list')}</button>` : '';
+  const sel=document.getElementById('f-partner-select'); if(sel) sel.value = partnerList.includes(v)?v:'';
+}
+function savePartnerFromForm(){
+  if(addPartner(form.partner)){
+    const wrap=document.getElementById('f-partner'); 
+    if(wrap){ const parent=wrap.parentNode; const tmp=document.createElement('div'); tmp.innerHTML=partnerFieldHtml();
+      const old=document.getElementById('f-partner-select'); if(old) old.remove();
+      document.getElementById('partner-save-wrap').remove(); wrap.replaceWith(...tmp.childNodes); }
+  }
+}
+
 function SESSION_TYPES_(){
   const defaults = t('session_types').filter(ty=>!hiddenTypes.includes(ty));
   const list = [...new Set([...defaults, ...customTypes])];
@@ -1001,6 +1074,20 @@ function renderDashboard() {
   if(pending.length){
     html+=`<div class="pending-banner"><p class="section-title" style="margin-bottom:8px">${t('pending_title')}</p>`;
     pending.forEach(s=>{ html+=`<div class="pending-row"><div><span style="font-size:13px">${esc(s.date)} ${esc(s.type)}</span>${s.goal?`<div style="font-size:11px;color:#aaa">${t('goal_label')}: ${esc(s.goal)}</div>`:''}</div><button class="btn-primary btn-sm" onclick="startEdit(${s.id},'post')">${t('record_post')}</button></div>`; });
+    html+=`</div>`;
+  }
+
+  // とりあえず記録ボタン ＋ 詳細未入力の練習
+  const todayDone = sessions.some(s=>s.date===todayYMD() && s.status==='done');
+  html += `<button class="quick-btn${todayDone?' done':''}" onclick="openQuickLog()">
+    <span style="font-size:22px">🥋</span>
+    <span style="text-align:left"><span style="display:block;font-size:15px;font-weight:700">${todayDone?t('quick_done_today'):t('quick_btn')}</span><span style="display:block;font-size:11px;opacity:0.85;margin-top:2px">${t('quick_btn_sub')}</span></span>
+  </button>`;
+  const quicks = sessions.filter(s=>s.quick && s.status==='done').sort((a,b)=>b.date.localeCompare(a.date));
+  if(quicks.length){
+    html+=`<div class="pending-banner"><p class="section-title" style="margin-bottom:8px">✍️ ${t('quick_later_title')} (${quicks.length})</p>`;
+    quicks.slice(0,5).forEach(s=>{ html+=`<div class="pending-row"><span style="font-size:13px">${esc(s.date)} ${esc(s.type)}</span><button class="btn-primary btn-sm" onclick="startEdit(${s.id},'pre')">${t('quick_fill')}</button></div>`; });
+    if(quicks.length>5) html+=`<div style="font-size:11px;color:#aaa;margin-top:4px">${t('quick_more').replace('{n}',quicks.length-5)}</div>`;
     html+=`</div>`;
   }
 
@@ -1636,7 +1723,7 @@ function renderForm(){
     <label class="lbl">${t('duration_min')}</label><input type="number" id="f-duration" value="${form.duration}" oninput="form.duration=+this.value" min="1" />
     ${fieldOn('startEndTime')?`<div style="font-size:11px;color:#aaa;margin-top:4px">${t('time_auto_hint')}</div>`:''}`;
     if(fieldOn('partner')) html+=`
-    <label class="lbl">${t('partner_gym')}</label><input type="text" id="f-partner" value="${esc(form.partner)}" placeholder="${t('partner_placeholder')}" oninput="form.partner=this.value" />`;
+    <label class="lbl">${t('partner_gym')}</label>${partnerFieldHtml()}`;
 
     const hasPreState = fieldOn('goal')||fieldOn('preCondition')||fieldOn('preInjuries');
     if(hasPreState) html+=`<div class="divider"></div><p class="section-title">${t('pre_state')}</p>`;
@@ -1749,6 +1836,33 @@ function renderVideoUrls(){ return (form.videoUrls||[]).map((url,i)=>`<div style
 function addVideoUrl(){ const input=document.getElementById('f-video-input'); const url=input.value.trim(); if(!url) return; form.videoUrls=[...(form.videoUrls||[]),url]; input.value=''; const el=document.getElementById('video-list'); if(el) el.innerHTML=renderVideoUrls(); }
 function removeVideoUrl(i){ form.videoUrls=(form.videoUrls||[]).filter((_,j)=>j!==i); const el=document.getElementById('video-list'); if(el) el.innerHTML=renderVideoUrls(); }
 
+// ── とりあえず記録 ──
+let quickDate = null;
+function openQuickLog(){
+  quickDate = todayYMD();
+  renderQuickLog();
+  document.getElementById('modal-bg').classList.remove('hidden');
+}
+function renderQuickLog(){
+  const types=SESSION_TYPES_();
+  document.getElementById('modal-box').innerHTML=`
+    <div class="modal-title" style="margin-bottom:4px">🥋 ${t('quick_title')}</div>
+    <div style="font-size:12px;color:#aaa;margin-bottom:12px">${t('quick_hint')}</div>
+    <label class="lbl" style="margin-top:0">${t('date')}</label>
+    <input type="date" value="${quickDate}" onchange="quickDate=this.value" style="margin-bottom:12px" />
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      ${types.map(ty=>`<button class="quick-type" onclick="saveQuickLog(this.dataset.ty)" data-ty="${esc(ty)}">${getMarkForType(ty)} ${esc(ty)}</button>`).join('')}
+    </div>
+    <button class="btn-secondary" style="width:100%" onclick="closeModal()">${t('cancel')}</button>`;
+}
+function saveQuickLog(type){
+  const last = sessions.filter(s=>s.type===type && s.duration).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const rec = { ...newForm(), id:Date.now(), date: quickDate||todayYMD(), type, duration: last ? last.duration : 60, status:'done', quick:true };
+  sessions=[rec, ...sessions];
+  save(); closeModal(); render();
+  showDoneToast();
+}
+
 function savePre(){
   // フォームの現在値を同期
   const syncFields=[['f-date','date','s'],['f-type','type','s'],['f-startTime','startTime','s'],['f-endTime','endTime','s'],['f-duration','duration','n'],['f-partner','partner','s'],['f-goal','goal','s'],['f-preCondition','preCondition','s'],['f-preInjuries','preInjuries','s']];
@@ -1756,7 +1870,7 @@ function savePre(){
   delete form._carriedGoal;
   if(editingId){
     // 既存セッションを更新（status は pre のまま）
-    sessions=sessions.map(x=>x.id===editingId?{...form,status:'pre'}:x);
+    sessions=sessions.map(x=>x.id===editingId?{...form,status:(x.status==='done'?'done':'pre')}:x);
   } else {
     // 新規：IDを確定させてから追加
     const newId=Date.now();
@@ -1787,6 +1901,7 @@ function savePost(){
   ];
   syncFields.forEach(([id,key])=>{ const el=document.getElementById(id); if(el) form[key]=el.value; });
   delete form._carriedGoal;
+  delete form.quick;
   // 技のinput値をDOMから確実に同期
   (form.techniques||[]).forEach((t,i)=>{
     const nameEl=document.getElementById('tech-name-'+i);
@@ -3299,6 +3414,7 @@ function openSettings(){
     ${settingsSection('cloud','☁️',t('cloud_title'),cloudSettingsContent)}
     ${settingsSection('lang','🌐',t('lang_label'),langContent)}
     ${settingsSection('types','🏷',t('types_title'),renderTypeSettings)}
+    ${settingsSection('partners','🤝',t('partners_title'),renderPartnerSettings)}
     ${settingsSection('marks','📅',t('marks_title'),marksContent)}
     ${settingsSection('carry','🎯',t('carry_goal_title'),carryContent)}
     ${settingsSection('fields','📝',t('fields_title'),fieldsContent)}
@@ -3424,6 +3540,7 @@ function exportData(){
     customTypes: customTypes,
     hiddenTypes: hiddenTypes,
     typeOrder: typeOrder,
+    partnerList: partnerList,
     typeMarks: typeMarks,
     fieldSettings: fieldSettings,
     carryOverGoal: carryOverGoal,
@@ -3458,6 +3575,7 @@ function importData(input){
       if(Array.isArray(data.customTypes)) { customTypes = data.customTypes; saveCustomTypes(); }
       if(Array.isArray(data.hiddenTypes)) { hiddenTypes = data.hiddenTypes; saveHiddenTypes(); }
       if(Array.isArray(data.typeOrder)) { typeOrder = data.typeOrder; saveTypeOrder(); }
+      if(Array.isArray(data.partnerList)) { partnerList = data.partnerList; savePartnerList(); }
       if(data.typeMarks && typeof data.typeMarks==='object') { typeMarks = data.typeMarks; saveTypeMarks(); }
       if(data.fieldSettings && typeof data.fieldSettings==='object') { fieldSettings = { ...FIELD_DEFAULTS, ...data.fieldSettings }; saveFieldSettings(); }
       if(typeof data.carryOverGoal==='boolean') { carryOverGoal = data.carryOverGoal; localStorage.setItem('bjj_carry_goal', String(carryOverGoal)); }
