@@ -1677,6 +1677,16 @@ function startNew(){
 function startEdit(id,phase){ const s=sessions.find(x=>x.id===id); if(!s) return; editingId=id; form=JSON.parse(JSON.stringify(s)); formPhase=phase||'pre'; showView('form'); }
 function deleteSession(id){ if(!confirm(t('confirm_delete_record'))) return; sessions=sessions.filter(x=>x.id!==id); save(); showView('list'); }
 
+// 次回の目標が空なら、今日の目標を下書きとして入れる（保存済みの記録は書き換えない）
+function nextGoalPrefill(){
+  if(form.nextGoal) return form.nextGoal;
+  const saved = editingId ? sessions.find(x=>x.id===editingId) : null;
+  if(saved && saved.status==='done' && !saved.quick) return '';
+  const g = (document.getElementById('f-goal')||{}).value ?? form.goal;
+  return g || '';
+}
+// 入力欄のインライン処理から記録中のフォームを参照する（form という名前は入力欄自身の属性と衝突するため）
+function F(){ return form; }
 function setFormPhase(p){
   const fields=[['f-date','date','s'],['f-type','type','s'],['f-startTime','startTime','s'],['f-endTime','endTime','s'],['f-duration','duration','n'],['f-partner','partner','s'],['f-goal','goal','s'],['f-preCondition','preCondition','s'],['f-preInjuries','preInjuries','s'],['f-content','content','s'],['f-sparringNotes','sparringNotes','s']];
   fields.forEach(([id,key,t])=>{ const el=document.getElementById(id); if(el) form[key]=t==='n'?+el.value:el.value; });
@@ -1712,15 +1722,15 @@ function renderForm(){
   </div>`;
   if(formPhase==='pre'){
     html+=`<p class="section-title">${t('basic_info')}</p>
-    <label class="lbl">${t('date')}</label><input type="date" id="f-date" value="${esc(form.date)}" oninput="form.date=this.value" />
-    <label class="lbl">${t('type')}</label><select id="f-type" oninput="form.type=this.value">${(()=>{ const opts=SESSION_TYPES_(); if(form.type && !opts.includes(form.type)) opts.unshift(form.type); return opts.map(st=>`<option${form.type===st?' selected':''}>${esc(st)}</option>`).join(''); })()}</select>`;
+    <label class="lbl">${t('date')}</label><input type="date" id="f-date" value="${esc(form.date)}" oninput="F().date=this.value" />
+    <label class="lbl">${t('type')}</label><select id="f-type" oninput="F().type=this.value">${(()=>{ const opts=SESSION_TYPES_(); if(form.type && !opts.includes(form.type)) opts.unshift(form.type); return opts.map(st=>`<option${form.type===st?' selected':''}>${esc(st)}</option>`).join(''); })()}</select>`;
     if(fieldOn('startEndTime')) html+=`
     <div class="row2">
       <div><label class="lbl">${t('start_time')}</label><input type="time" id="f-startTime" value="${esc(form.startTime)}" onchange="setTimeout(syncDurationFromTimes, 50)" onblur="setTimeout(syncDurationFromTimes, 50)" /></div>
       <div><label class="lbl">${t('end_time')}</label><input type="time" id="f-endTime" value="${esc(form.endTime)}" onchange="setTimeout(syncDurationFromTimes, 50)" onblur="setTimeout(syncDurationFromTimes, 50)" /></div>
     </div>`;
     html+=`
-    <label class="lbl">${t('duration_min')}</label><input type="number" id="f-duration" value="${form.duration}" oninput="form.duration=+this.value" min="1" />
+    <label class="lbl">${t('duration_min')}</label><input type="number" id="f-duration" value="${form.duration}" oninput="F().duration=+this.value" min="1" />
     ${fieldOn('startEndTime')?`<div style="font-size:11px;color:#aaa;margin-top:4px">${t('time_auto_hint')}</div>`:''}`;
     if(fieldOn('partner')) html+=`
     <label class="lbl">${t('partner_gym')}</label>${partnerFieldHtml()}`;
@@ -1730,11 +1740,11 @@ function renderForm(){
     if(fieldOn('goal')) html+=`
     <label class="lbl">${t('goal_today')}</label>
     ${form._carriedGoal?`<div style="font-size:11px;color:#6ea88a;margin-bottom:5px">↩︎ ${t('carry_goal_from')}</div>`:''}
-    <textarea id="f-goal" placeholder="${t('goal_placeholder')}" oninput="form.goal=this.value; form._carriedGoal=false;">${esc(form.goal)}</textarea>`;
+    <textarea id="f-goal" placeholder="${t('goal_placeholder')}" oninput="F().goal=this.value; F()._carriedGoal=false;">${esc(form.goal)}</textarea>`;
     if(fieldOn('preCondition')) html+=`
-    <label class="lbl">${t('body_condition')}</label><input type="text" id="f-preCondition" value="${esc(form.preCondition)}" placeholder="${t('condition_placeholder')}" oninput="form.preCondition=this.value" />`;
+    <label class="lbl">${t('body_condition')}</label><input type="text" id="f-preCondition" value="${esc(form.preCondition)}" placeholder="${t('condition_placeholder')}" oninput="F().preCondition=this.value" />`;
     if(fieldOn('preInjuries')) html+=`
-    <label class="lbl">${t('injury_pain')}</label><input type="text" id="f-preInjuries" value="${esc(form.preInjuries)}" placeholder="${t('injury_placeholder')}" oninput="form.preInjuries=this.value" />`;
+    <label class="lbl">${t('injury_pain')}</label><input type="text" id="f-preInjuries" value="${esc(form.preInjuries)}" placeholder="${t('injury_placeholder')}" oninput="F().preInjuries=this.value" />`;
     if(fieldOn('tags')) html+=`
     <label class="lbl">${t('tags')}</label>
     <div class="flex-row" style="margin-bottom:6px"><input type="text" id="f-tag-input" placeholder="${t('tag_placeholder')}" style="flex:1" onkeydown="if(event.key==='Enter')addTag()" /><button class="btn-secondary" onclick="addTag()">${t('add')}</button></div>
@@ -1746,26 +1756,26 @@ function renderForm(){
     const hasContent = fieldOn('content')||fieldOn('techniques')||fieldOn('sparringNotes')||fieldOn('submissions');
     if(hasContent) html+=`<p class="section-title">${t('content_label')}</p>`;
     if(fieldOn('content')) html+=`
-    <label class="lbl">${t('content_label')}</label><textarea id="f-content" placeholder="${t('content_placeholder')}" oninput="form.content=this.value">${esc(form.content)}</textarea>`;
+    <label class="lbl">${t('content_label')}</label><textarea id="f-content" placeholder="${t('content_placeholder')}" oninput="F().content=this.value">${esc(form.content)}</textarea>`;
     if(fieldOn('techniques')) html+=`
     <label class="lbl">${t('techniques_label')}</label>
     <div id="techniques-list">${renderTechniques()}</div>
     <button class="btn-secondary" onclick="addTechnique()" style="margin-bottom:12px">${t('add_tech')}</button>`;
     if(fieldOn('sparringNotes')) html+=`
-    <label class="lbl">${t('sparring_notes')}</label><textarea id="f-sparringNotes" placeholder="${t('sparring_placeholder')}" oninput="form.sparringNotes=this.value">${esc(form.sparringNotes)}</textarea>`;
+    <label class="lbl">${t('sparring_notes')}</label><textarea id="f-sparringNotes" placeholder="${t('sparring_placeholder')}" oninput="F().sparringNotes=this.value">${esc(form.sparringNotes)}</textarea>`;
     if(fieldOn('submissions')) html+=`
-    <div class="row2"><div><label class="lbl">${t('subs_got_label')}</label><input type="number" value="${form.submissions_got}" min="0" oninput="form.submissions_got=+this.value" /></div><div><label class="lbl">${t('subs_given_label')}</label><input type="number" value="${form.submissions_given}" min="0" oninput="form.submissions_given=+this.value" /></div></div>`;
+    <div class="row2"><div><label class="lbl">${t('subs_got_label')}</label><input type="number" value="${form.submissions_got}" min="0" oninput="F().submissions_got=+this.value" /></div><div><label class="lbl">${t('subs_given_label')}</label><input type="number" value="${form.submissions_given}" min="0" oninput="F().submissions_given=+this.value" /></div></div>`;
 
     const hasReview = fieldOn('corrections')||fieldOn('reinforcements')||fieldOn('nextGoal')||fieldOn('injuries')||fieldOn('rating');
     if(hasReview) html+=`<div class="divider"></div><p class="section-title">${t('review')}</p>`;
     if(fieldOn('corrections')) html+=`
-    <label class="lbl">${t('correction_label')}</label><textarea id="f-corrections" placeholder="${t('correction_placeholder')}" oninput="form.corrections=this.value">${esc(form.corrections)}</textarea>`;
+    <label class="lbl">${t('correction_label')}</label><textarea id="f-corrections" placeholder="${t('correction_placeholder')}" oninput="F().corrections=this.value">${esc(form.corrections)}</textarea>`;
     if(fieldOn('reinforcements')) html+=`
-    <label class="lbl">${t('reinforcement_label')}</label><textarea id="f-reinforcements" placeholder="${t('reinforcement_placeholder')}" oninput="form.reinforcements=this.value">${esc(form.reinforcements)}</textarea>`;
+    <label class="lbl">${t('reinforcement_label')}</label><textarea id="f-reinforcements" placeholder="${t('reinforcement_placeholder')}" oninput="F().reinforcements=this.value">${esc(form.reinforcements)}</textarea>`;
     if(fieldOn('nextGoal')) html+=`
-    <label class="lbl">${t('next_goal_label')}</label><textarea id="f-nextGoal" placeholder="${t('next_goal_placeholder')}" oninput="form.nextGoal=this.value">${esc(form.nextGoal)}</textarea>`;
+    <label class="lbl">${t('next_goal_label')}</label><textarea id="f-nextGoal" placeholder="${t('next_goal_placeholder')}">${esc(nextGoalPrefill())}</textarea>`;
     if(fieldOn('injuries')) html+=`
-    <label class="lbl">${t('body_injury_post_label')}</label><input type="text" id="f-injuries" value="${esc(form.injuries)}" placeholder="${t('injury_post_placeholder')}" oninput="form.injuries=this.value" />`;
+    <label class="lbl">${t('body_injury_post_label')}</label><input type="text" id="f-injuries" value="${esc(form.injuries)}" placeholder="${t('injury_post_placeholder')}" oninput="F().injuries=this.value" />`;
     if(fieldOn('rating')) html+=`
     <label class="lbl">${t('condition')}</label><div class="rating-row" id="rating-row">${renderRating()}</div>`;
     if(fieldOn('videos')) html+=`
@@ -1787,11 +1797,11 @@ function renderTechniques(){
   return (form.techniques||[]).map((tk,i)=>`
     <div class="card" style="margin-bottom:8px">
       <div class="row2">
-        <div><label class="lbl">${t('tech_name')}</label><input type="text" id="tech-name-${i}" value="${esc(tk.name)}" placeholder="${t('tech_name_placeholder')}" oninput="form.techniques[${i}].name=this.value" /></div>
-        <div><label class="lbl">${t('position')}</label><select id="tech-pos-${i}" onchange="form.techniques[${i}].position=this.value"><option value="">—</option>${POSITIONS_().map(p=>`<option${tk.position===p?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
+        <div><label class="lbl">${t('tech_name')}</label><input type="text" id="tech-name-${i}" value="${esc(tk.name)}" placeholder="${t('tech_name_placeholder')}" oninput="F().techniques[${i}].name=this.value" /></div>
+        <div><label class="lbl">${t('position')}</label><select id="tech-pos-${i}" onchange="F().techniques[${i}].position=this.value"><option value="">—</option>${POSITIONS_().map(p=>`<option${tk.position===p?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
       </div>
       <label class="lbl">${t('memo')}</label>
-      <input type="text" id="tech-notes-${i}" value="${esc(tk.notes)}" placeholder="${t('memo_placeholder')}" oninput="form.techniques[${i}].notes=this.value" />
+      <input type="text" id="tech-notes-${i}" value="${esc(tk.notes)}" placeholder="${t('memo_placeholder')}" oninput="F().techniques[${i}].notes=this.value" />
       <label class="lbl">${t('tech_video_url')}</label>
       <div id="tech-video-list-${i}">${renderTechVideoUrls(i)}</div>
       <div class="flex-row" style="margin-bottom:4px"><input type="url" id="tech-video-input-${i}" placeholder="https://..." style="flex:1;font-size:14px" /><button class="btn-secondary btn-sm" onclick="addTechVideoUrl(${i})">${t('add')}</button></div>
