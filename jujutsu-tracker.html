@@ -85,6 +85,9 @@
     .detail-value { font-size: 14px; color: #1a1a1a; line-height: 1.5; white-space: pre-wrap; }
     .divider { border-top: 1px solid #ececec; margin: 16px 0; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .row3 input { width: 100%; box-sizing: border-box; text-align: center; }
+    .row3-lbl { font-size: 11px; color: #888; text-align: center; margin-bottom: 4px; font-weight: 600; }
     .flex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .flex-between { display: flex; justify-content: space-between; align-items: flex-start; }
     #modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -265,7 +268,7 @@ const I18N = {
     pre_session:'練習前', post_session:'練習後',
     goal_today:'🎯 今日の目標', body_condition:'体の状態', injury_pain:'怪我・痛み',
     content_label:'練習内容', techniques_label:'習得・練習した技', view_in_library:'→ライブラリで見る',
-    sparring_notes:'スパーリングメモ', subs_got:'取った', subs_given:'取られた',
+    sparring_notes:'スパーリングメモ', spar_rounds:'スパー本数', spar_subs_title:'スパー・サブミッション', subs_got:'取った', subs_given:'取られた',
     correction:'⚡ 行動是正', reinforcement:'✅ 行動強化', next_goal:'🎯 次回の目標',
     body_injury_post:'⚠️ 体の状態・怪我（後）', condition:'コンディション', practice_video:'📹 練習動画',
     // フォーム
@@ -382,7 +385,7 @@ const I18N = {
     pre_session:'Pre-session', post_session:'Post-session',
     goal_today:'🎯 Today\'s goal', body_condition:'Body condition', injury_pain:'Injury / pain',
     content_label:'Session content', techniques_label:'Techniques practiced', view_in_library:'→ view in library',
-    sparring_notes:'Sparring notes', subs_got:'Got', subs_given:'Given',
+    sparring_notes:'Sparring notes', spar_rounds:'Rounds', spar_subs_title:'Sparring & submissions', subs_got:'Got', subs_given:'Given',
     correction:'⚡ To correct', reinforcement:'✅ To reinforce', next_goal:'🎯 Next goal',
     body_injury_post:'⚠️ Body / injury (after)', condition:'Condition', practice_video:'📹 Session videos',
     cancel:'Cancel', basic_info:'Basic info', date:'Date', type:'Type',
@@ -493,7 +496,7 @@ const I18N = {
     pre_session:'Pré-treino', post_session:'Pós-treino',
     goal_today:'🎯 Meta de hoje', body_condition:'Condição física', injury_pain:'Lesão / dor',
     content_label:'Conteúdo do treino', techniques_label:'Técnicas treinadas', view_in_library:'→ ver na biblioteca',
-    sparring_notes:'Notas de sparring', subs_got:'Aplicadas', subs_given:'Sofridas',
+    sparring_notes:'Notas de sparring', spar_rounds:'Rounds', spar_subs_title:'Sparring e finalizações', subs_got:'Aplicadas', subs_given:'Sofridas',
     correction:'⚡ A corrigir', reinforcement:'✅ A reforçar', next_goal:'🎯 Próxima meta',
     body_injury_post:'⚠️ Corpo / lesão (depois)', condition:'Condição', practice_video:'📹 Vídeos do treino',
     cancel:'Cancelar', basic_info:'Informações básicas', date:'Data', type:'Tipo',
@@ -604,7 +607,7 @@ const I18N = {
     pre_session:'훈련 전', post_session:'훈련 후',
     goal_today:'🎯 오늘의 목표', body_condition:'몸 상태', injury_pain:'부상 / 통증',
     content_label:'훈련 내용', techniques_label:'배운 / 연습한 기술', view_in_library:'→ 라이브러리에서 보기',
-    sparring_notes:'스파링 메모', subs_got:'성공', subs_given:'당함',
+    sparring_notes:'스파링 메모', spar_rounds:'스파링 횟수', spar_subs_title:'스파링 · 서브미션', subs_got:'성공', subs_given:'당함',
     correction:'⚡ 개선할 점', reinforcement:'✅ 강화할 점', next_goal:'🎯 다음 목표',
     body_injury_post:'⚠️ 몸 상태 / 부상 (훈련 후)', condition:'컨디션', practice_video:'📹 훈련 영상',
     cancel:'취소', basic_info:'기본 정보', date:'날짜', type:'종류',
@@ -971,7 +974,7 @@ let flowcharts = []; // 柔術フローチャート
 let selectedFlowchartId = null;
 
 function newForm() {
-  return { id:Date.now(), date:todayYMD(), type:(SESSION_TYPES_()[0]||''), duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
+  return { id:Date.now(), date:todayYMD(), type:(SESSION_TYPES_()[0]||''), duration:60, startTime:'', endTime:'', partner:'', goal:'', preCondition:'', preInjuries:'', content:'', techniques:[], sparringNotes:'', sparring_rounds:0, submissions_got:0, submissions_given:0, corrections:'', reinforcements:'', rating:3, injuries:'', nextGoal:'', tags:[], status:'pre', videoUrls:[] };
 }
 
 function load() {
@@ -1463,7 +1466,7 @@ function renderDetail(){
       });
     }
     if(s.sparringNotes) html+=`<div style="margin-bottom:12px"><div class="detail-label">${t('sparring_notes')}</div><div class="detail-value">${esc(s.sparringNotes)}</div></div>`;
-    if(s.submissions_got>0||s.submissions_given>0) html+=`<div class="row2" style="margin-bottom:12px"><div class="stat-card"><div class="stat-num" style="color:#6ea88a">${s.submissions_got}</div><div class="stat-label">${t('subs_got')}</div></div><div class="stat-card"><div class="stat-num" style="color:#c0504a">${s.submissions_given}</div><div class="stat-label">${t('subs_given')}</div></div></div>`;
+    if(s.sparring_rounds>0||s.submissions_got>0||s.submissions_given>0) html+=`<div class="row3" style="margin-bottom:12px"><div class="stat-card"><div class="stat-num">${s.sparring_rounds||0}</div><div class="stat-label">${t('spar_rounds')}</div></div><div class="stat-card"><div class="stat-num" style="color:#6ea88a">${s.submissions_got}</div><div class="stat-label">${t('subs_got')}</div></div><div class="stat-card"><div class="stat-num" style="color:#c0504a">${s.submissions_given}</div><div class="stat-label">${t('subs_given')}</div></div></div>`;
     html+=goalBox(t('correction'),s.corrections,'red');
     html+=goalBox(t('reinforcement'),s.reinforcements,'green');
     html+=goalBox(t('next_goal'),s.nextGoal,'blue');
@@ -1764,7 +1767,12 @@ function renderForm(){
     if(fieldOn('sparringNotes')) html+=`
     <label class="lbl">${t('sparring_notes')}</label><textarea id="f-sparringNotes" placeholder="${t('sparring_placeholder')}" oninput="F().sparringNotes=this.value">${esc(form.sparringNotes)}</textarea>`;
     if(fieldOn('submissions')) html+=`
-    <div class="row2"><div><label class="lbl">${t('subs_got_label')}</label><input type="number" value="${form.submissions_got}" min="0" oninput="F().submissions_got=+this.value" /></div><div><label class="lbl">${t('subs_given_label')}</label><input type="number" value="${form.submissions_given}" min="0" oninput="F().submissions_given=+this.value" /></div></div>`;
+    <label class="lbl">${t('spar_subs_title')}</label>
+    <div class="row3">
+      <div><div class="row3-lbl">${t('spar_rounds')}</div><input type="number" inputmode="numeric" value="${form.sparring_rounds||0}" min="0" oninput="F().sparring_rounds=+this.value" /></div>
+      <div><div class="row3-lbl" style="color:#6ea88a">${t('subs_got')}</div><input type="number" inputmode="numeric" value="${form.submissions_got}" min="0" oninput="F().submissions_got=+this.value" /></div>
+      <div><div class="row3-lbl" style="color:#c0504a">${t('subs_given')}</div><input type="number" inputmode="numeric" value="${form.submissions_given}" min="0" oninput="F().submissions_given=+this.value" /></div>
+    </div>`;
 
     const hasReview = fieldOn('corrections')||fieldOn('reinforcements')||fieldOn('nextGoal')||fieldOn('injuries')||fieldOn('rating');
     if(hasReview) html+=`<div class="divider"></div><p class="section-title">${t('review')}</p>`;
